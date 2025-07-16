@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.aznath.pockettracker.data.local.entity.TransactionEntity
-import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -16,9 +15,22 @@ fun AddTransactionScreen(
   viewModel: TransactionViewModel
 ) {
   var amount by remember { mutableStateOf("") }
-  var category by remember { mutableStateOf("") }
   var note by remember { mutableStateOf("") }
-  var type by remember { mutableStateOf("expense") }
+
+  val predefinedCategories = mapOf(
+    "Income" to "income",
+    "Deposit" to "income",
+    "Food" to "expense",
+    "Utility" to "expense",
+    "Travels" to "expense",
+    "Other" to null
+  )
+  val categories = predefinedCategories.keys.toList()
+
+  var selectedCategory by remember { mutableStateOf(categories.first()) }
+  var type by remember { mutableStateOf(predefinedCategories[selectedCategory] ?: "expense") }
+  var customCategory by remember { mutableStateOf("") }
+  var expanded by remember { mutableStateOf(false) }
 
   Scaffold(
     topBar = { TopAppBar(title = { Text("Add Transaction") }) },
@@ -32,19 +44,60 @@ fun AddTransactionScreen(
         OutlinedTextField(
           value = amount,
           onValueChange = { amount = it },
-          label = { Text("Amount") }
+          label = { Text("Amount") },
+          singleLine = true
         )
-        OutlinedTextField(
-          value = category,
-          onValueChange = { category = it },
-          label = { Text("Category") }
-        )
+
+        // 🔽 Category Dropdown
+        ExposedDropdownMenuBox(
+          expanded = expanded,
+          onExpandedChange = { expanded = !expanded }
+        ) {
+          OutlinedTextField(
+            readOnly = true,
+            value = selectedCategory,
+            onValueChange = {},
+            label = { Text("Category") },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable)
+          )
+
+          ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+          ) {
+            categories.forEach { category ->
+              DropdownMenuItem(
+                text = { Text(category) },
+                onClick = {
+                  selectedCategory = category
+                  predefinedCategories[category]?.let { inferredType ->
+                    type = inferredType
+                  }
+                  expanded = false
+                }
+              )
+            }
+          }
+        }
+
+        // 📝 Custom input if "Other" is selected
+        if (selectedCategory == "Other") {
+          OutlinedTextField(
+            value = customCategory,
+            onValueChange = { customCategory = it },
+            label = { Text("Enter custom category") }
+          )
+        }
+
         OutlinedTextField(
           value = note,
           onValueChange = { note = it },
-          label = { Text("Note (optional)") }
+          label = { Text("Note (optional)") },
+          singleLine = false
         )
 
+        // 🔘 Type selector
         Row {
           RadioButton(
             selected = type == "expense",
@@ -59,18 +112,21 @@ fun AddTransactionScreen(
           Text("Income")
         }
 
+        // ✅ Save Button
         Button(
           onClick = {
             val amt = amount.toDoubleOrNull() ?: return@Button
+            val finalCategory = if (selectedCategory == "Other") customCategory else selectedCategory
+
             val tx = TransactionEntity(
               amount = amt,
-              category = category,
+              category = finalCategory,
               note = note,
               type = type,
               date = System.currentTimeMillis()
             )
             viewModel.addTransaction(tx)
-            navController.popBackStack() // Go back to list
+            navController.popBackStack()
           },
           modifier = Modifier.fillMaxWidth()
         ) {
