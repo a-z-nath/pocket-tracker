@@ -1,5 +1,6 @@
 package com.aznath.pockettracker.ui.transaction
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -11,9 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
-import com.aznath.pockettracker.data.local.entity.TransactionEntity
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.aznath.pockettracker.ui.navigation.Screen
 
@@ -37,15 +37,10 @@ fun TransactionListScreen(
   ) { padding ->
     LazyColumn(modifier = Modifier.padding(padding)) {
       items(transactions) { tx ->
-        Text("₹${tx.amount} - ${tx.category} (${tx.type})")
+        Box(modifier = Modifier.padding(vertical = 8.dp)) {
+          TransactionItemCard(tx)
+        }
       }
     }
   }
-}
-
-
-@Composable
-fun TransactionItem(transaction: TransactionEntity) {
-  Text(text = transaction.toString())
-
 }
