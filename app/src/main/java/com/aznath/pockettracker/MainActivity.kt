@@ -3,32 +3,44 @@ package com.aznath.pockettracker
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.ViewModelProvider
+import com.aznath.pockettracker.data.local.db.AppDatabase
+import com.aznath.pockettracker.data.repository.TransactionRepositoryImpl
+import com.aznath.pockettracker.domain.usecase.AddTransactionUseCase
+import com.aznath.pockettracker.domain.usecase.GetTransactionsUseCase
+import com.aznath.pockettracker.domain.usecase.TransactionUseCases
 import com.aznath.pockettracker.ui.theme.PocketTrackerTheme
+import com.aznath.pockettracker.ui.transaction.TransactionListScreen
+import com.aznath.pockettracker.ui.transaction.TransactionViewModel
+import com.aznath.pockettracker.ui.transaction.TransactionViewModelFactory
 
 class MainActivity : ComponentActivity() {
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    enableEdgeToEdge()
+
+    // Manual Dependency Injection setup
+    val dao = AppDatabase.getInstance(this).transactionDao()
+    val repo = TransactionRepositoryImpl(dao)
+    val useCases = TransactionUseCases(
+      addTransaction = AddTransactionUseCase(repo),
+      getTransactions = GetTransactionsUseCase(repo)
+    )
+    val factory = TransactionViewModelFactory(useCases)
+    val viewModel = ViewModelProvider(this, factory)[TransactionViewModel::class.java]
+
     setContent {
       PocketTrackerTheme {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-          Greeting(
-            name = "Android",
-            modifier = Modifier.padding(innerPadding)
-          )
-        }
+        TransactionListScreen(viewModel)
       }
     }
   }
 }
+
 
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {
