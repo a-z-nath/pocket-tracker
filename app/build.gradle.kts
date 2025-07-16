@@ -54,6 +54,7 @@ dependencies {
   // ✅ Add Room
   implementation(libs.androidx.room.runtime)
   implementation(libs.androidx.room.ktx)
+  implementation(libs.androidx.navigation.runtime.android)
   kapt(libs.androidx.room.compiler)
 
   // ✅ Add ViewModel
