@@ -1,5 +1,10 @@
 package com.aznath.pockettracker.ui.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -20,7 +25,19 @@ fun AppNavGraph(
 ) {
   NavHost(
     navController = navController,
-    startDestination = Screen.TransactionList.route
+    startDestination = Screen.TransactionList.route,
+    enterTransition = {
+      slideInVertically(initialOffsetY = { it }, animationSpec = tween(800)) + fadeIn()
+    },
+    exitTransition = {
+      slideOutVertically(targetOffsetY = { -it }, animationSpec = tween(400)) + fadeOut()
+    },
+    popEnterTransition = {
+      slideInVertically(initialOffsetY = { -it }, animationSpec = tween(500)) + fadeIn()
+    },
+    popExitTransition = {
+      slideOutVertically(targetOffsetY = { it }, animationSpec = tween(400)) + fadeOut()
+    }
   ) {
     composable(Screen.TransactionList.route) {
       TransactionListScreen(navController, viewModel)
