@@ -8,13 +8,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.compose.rememberNavController
 import com.aznath.pockettracker.data.local.db.AppDatabase
 import com.aznath.pockettracker.data.repository.TransactionRepositoryImpl
 import com.aznath.pockettracker.domain.usecase.AddTransactionUseCase
 import com.aznath.pockettracker.domain.usecase.GetTransactionsUseCase
 import com.aznath.pockettracker.domain.usecase.TransactionUseCases
+import com.aznath.pockettracker.ui.navigation.AppNavGraph
 import com.aznath.pockettracker.ui.theme.PocketTrackerTheme
-import com.aznath.pockettracker.ui.transaction.TransactionListScreen
 import com.aznath.pockettracker.ui.transaction.TransactionViewModel
 import com.aznath.pockettracker.ui.transaction.TransactionViewModelFactory
 
@@ -35,7 +36,8 @@ class MainActivity : ComponentActivity() {
 
     setContent {
       PocketTrackerTheme {
-        TransactionListScreen(viewModel)
+        val navController = rememberNavController()
+        AppNavGraph(navController, viewModel)
       }
     }
   }
