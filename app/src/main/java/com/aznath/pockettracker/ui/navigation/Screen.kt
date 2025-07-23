@@ -9,6 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.aznath.pockettracker.ui.dashboard.DashboardScreen
+import com.aznath.pockettracker.ui.dashboard.DashboardViewModel
 import com.aznath.pockettracker.ui.transaction.AddTransactionScreen
 import com.aznath.pockettracker.ui.transaction.TransactionListScreen
 import com.aznath.pockettracker.ui.transaction.TransactionViewModel
@@ -16,16 +18,18 @@ import com.aznath.pockettracker.ui.transaction.TransactionViewModel
 sealed class Screen(val route: String) {
   object TransactionList : Screen("transactions")
   object AddTransaction : Screen("add_transaction")
+  object Dashboard : Screen("dashboard")
 }
 
 @Composable
 fun AppNavGraph(
   navController: NavHostController,
-  viewModel: TransactionViewModel
+  transactionViewModel: TransactionViewModel,
+  dashboardViewModel: DashboardViewModel
 ) {
   NavHost(
     navController = navController,
-    startDestination = Screen.TransactionList.route,
+    startDestination = Screen.Dashboard.route,
     enterTransition = {
       slideInVertically(initialOffsetY = { it }, animationSpec = tween(800)) + fadeIn()
     },
@@ -40,10 +44,13 @@ fun AppNavGraph(
     }
   ) {
     composable(Screen.TransactionList.route) {
-      TransactionListScreen(navController, viewModel)
+      TransactionListScreen(navController, transactionViewModel)
     }
     composable(Screen.AddTransaction.route) {
-      AddTransactionScreen(navController, viewModel)
+      AddTransactionScreen(navController, transactionViewModel)
+    }
+    composable(Screen.Dashboard.route) {
+      DashboardScreen(dashboardViewModel)
     }
   }
 }

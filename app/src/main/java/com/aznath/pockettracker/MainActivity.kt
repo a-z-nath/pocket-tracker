@@ -12,8 +12,13 @@ import androidx.navigation.compose.rememberNavController
 import com.aznath.pockettracker.data.local.db.AppDatabase
 import com.aznath.pockettracker.data.repository.TransactionRepositoryImpl
 import com.aznath.pockettracker.domain.usecase.AddTransactionUseCase
+import com.aznath.pockettracker.domain.usecase.GetMonthlyCategoryTotalsUseCase
+import com.aznath.pockettracker.domain.usecase.GetTotalExpenseUseCase
+import com.aznath.pockettracker.domain.usecase.GetTotalIncomeUseCase
 import com.aznath.pockettracker.domain.usecase.GetTransactionsUseCase
 import com.aznath.pockettracker.domain.usecase.TransactionUseCases
+import com.aznath.pockettracker.ui.dashboard.DashboardViewModel
+import com.aznath.pockettracker.ui.dashboard.DashboardViewModelFactory
 import com.aznath.pockettracker.ui.navigation.AppNavGraph
 import com.aznath.pockettracker.ui.theme.PocketTrackerTheme
 import com.aznath.pockettracker.ui.transaction.TransactionViewModel
@@ -29,15 +34,27 @@ class MainActivity : ComponentActivity() {
     val repo = TransactionRepositoryImpl(dao)
     val useCases = TransactionUseCases(
       addTransaction = AddTransactionUseCase(repo),
-      getTransactions = GetTransactionsUseCase(repo)
+      getTransactions = GetTransactionsUseCase(repo),
+      getMonthlyCategoryTotals = GetMonthlyCategoryTotalsUseCase(repo),
+      getTotalIncome = GetTotalIncomeUseCase(repo),
+      getTotalExpense = GetTotalExpenseUseCase(repo)
     )
     val factory = TransactionViewModelFactory(useCases)
-    val viewModel = ViewModelProvider(this, factory)[TransactionViewModel::class.java]
+    val transactionViewModel = ViewModelProvider(this, factory)[TransactionViewModel::class.java]
+
+    val dashboardFactory = DashboardViewModelFactory(useCases)
+    val dashboardViewModel = ViewModelProvider(this, dashboardFactory)[DashboardViewModel::class.java]
+
 
     setContent {
       PocketTrackerTheme {
         val navController = rememberNavController()
-        AppNavGraph(navController, viewModel)
+        AppNavGraph(
+          navController = navController,
+          transactionViewModel = transactionViewModel,
+          dashboardViewModel = dashboardViewModel
+        )
+
       }
     }
   }
