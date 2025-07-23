@@ -61,6 +61,9 @@ dependencies {
   // ✅ Add ViewModel
   implementation(libs.androidx.lifecycle.viewmodel.ktx)
 
+  //charts
+  implementation(libs.charts)
+
   // ✅ Add Coroutines
   implementation(libs.kotlinx.coroutines.android)
 
